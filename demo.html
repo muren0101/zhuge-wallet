@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sepolia 草船测试钱包</title>
+    <style>
+      :root { color: #e9f7f3; background: #07100f; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(circle at 18% 12%, rgba(50,196,159,.18), transparent 28%), linear-gradient(135deg, #081412 0%, #101317 48%, #0d1f1c 100%); }
+      button, input { font: inherit; }
+      button { border: 0; cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: .62; }
+      .app-shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; }
+      .hero-section { display: grid; grid-template-columns: minmax(0,.9fr) minmax(420px,1.1fr); gap: 28px; align-items: stretch; min-height: 480px; }
+      .hero-copy { display: flex; flex-direction: column; justify-content: center; padding: 34px 0; }
+      .brand-mark, .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #9ee6d3; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+      .brand-mark span { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(158,230,211,.3); border-radius: 8px; background: rgba(158,230,211,.1); }
+      h1, h2, p { margin: 0; }
+      h1 { max-width: 620px; margin-top: 18px; color: #f9fffd; font-size: clamp(44px, 7vw, 82px); line-height: .98; letter-spacing: 0; }
+      .hero-copy p { max-width: 560px; margin-top: 22px; color: #a9bcb7; font-size: 17px; line-height: 1.8; }
+      .hero-actions, .button-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+      .primary-action, .secondary-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 8px; font-weight: 800; }
+      .primary-action { color: #05100e; background: linear-gradient(135deg, #9af5da, #e7c36b); }
+      .secondary-action { color: #e9f7f3; border: 1px solid rgba(233,247,243,.14); background: rgba(255,255,255,.06); }
+      .full-width { width: 100%; }
+      .hero-visual { position: relative; min-height: 460px; overflow: hidden; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; background: rgba(255,255,255,.04); }
+      .hero-visual img { width: 100%; height: 100%; min-height: 460px; object-fit: cover; display: block; }
+      .floating-agent { position: absolute; right: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid rgba(158,230,211,.28); border-radius: 8px; background: rgba(5,16,14,.76); color: #f9fffd; backdrop-filter: blur(18px); }
+      .workspace-grid { display: grid; grid-template-columns: 300px minmax(0,1fr) 300px; gap: 18px; margin-top: 18px; }
+      .wallet-panel, .action-panel, .agent-panel, .activity-section { border: 1px solid rgba(255,255,255,.08); border-radius: 8px; background: rgba(7,18,16,.78); box-shadow: 0 18px 70px rgba(0,0,0,.24); backdrop-filter: blur(24px); }
+      .wallet-panel, .agent-panel { padding: 18px; }
+      .panel-header, .card-topline, .balance-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .panel-header { margin-bottom: 18px; }
+      h2 { margin-top: 4px; color: #f9fffd; font-size: 22px; letter-spacing: 0; }
+      .form-stack, .transfer-form { display: grid; gap: 14px; }
+      label { display: grid; gap: 8px; color: #9fb2ad; font-size: 13px; font-weight: 700; }
+      input { width: 100%; min-height: 44px; border: 1px solid rgba(255,255,255,.11); border-radius: 8px; outline: none; color: #f9fffd; background: rgba(255,255,255,.06); padding: 0 12px; }
+      .wallet-card { margin-top: 18px; padding: 18px; border: 1px solid rgba(154,245,218,.18); border-radius: 8px; background: linear-gradient(135deg, rgba(154,245,218,.13), rgba(231,195,107,.08)), rgba(255,255,255,.04); }
+      .card-topline { color: #9ee6d3; font-size: 12px; font-weight: 800; }
+      .wallet-card strong { display: block; margin-top: 20px; color: #f9fffd; font-size: 21px; }
+      .wallet-card p { margin-top: 8px; color: #a9bcb7; overflow-wrap: anywhere; }
+      .balance-row { margin-top: 26px; color: #9fb2ad; }
+      .balance-row b { color: #f1d47d; }
+      .network-card { display: grid; grid-template-columns: 10px minmax(0,1fr) 36px; gap: 12px; align-items: center; margin-top: 12px; padding: 12px; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; background: rgba(255,255,255,.04); }
+      .network-card strong, .network-card small { display: block; }
+      .network-card strong { color: #f9fffd; font-size: 13px; }
+      .network-card small { margin-top: 3px; color: #8fa09c; font-size: 12px; }
+      .status-dot { width: 10px; height: 10px; border-radius: 999px; background: #ef8d76; box-shadow: 0 0 18px rgba(239,141,118,.42); }
+      .status-dot.ready { background: #9af5da; box-shadow: 0 0 18px rgba(154,245,218,.46); }
+      .icon-action { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(233,247,243,.12); border-radius: 8px; color: #e9f7f3; background: rgba(255,255,255,.06); }
+      .mnemonic-box { margin-top: 12px; padding: 12px; border: 1px solid rgba(231,195,107,.2); border-radius: 8px; background: rgba(231,195,107,.06); }
+      .mnemonic-head { display: flex; justify-content: space-between; gap: 12px; color: #f9fffd; }
+      .mnemonic-head span { color: #f1d47d; font-size: 12px; font-weight: 800; }
+      .mnemonic-words { min-height: 58px; margin-top: 10px; color: #f8e7af; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.55; overflow-wrap: anywhere; }
+      .mnemonic-words.hidden { color: transparent; text-shadow: 0 0 10px rgba(248,231,175,.52); user-select: none; }
+      .action-panel { padding: 16px; min-height: 330px; }
+      .tabbar { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; padding: 6px; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; background: rgba(255,255,255,.04); }
+      .tabbar button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; border-radius: 6px; color: #9fb2ad; background: transparent; font-weight: 800; }
+      .tabbar .active { color: #05100e; background: #9af5da; }
+      .receive-layout { display: grid; grid-template-columns: 180px minmax(0,1fr); gap: 18px; align-items: center; padding-top: 24px; }
+      .qr-card { display: grid; place-items: center; gap: 12px; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; color: #05100e; background: linear-gradient(90deg, rgba(5,16,14,.13) 1px, transparent 1px), linear-gradient(rgba(5,16,14,.13) 1px, transparent 1px), #d9fff1; background-size: 18px 18px; font-weight: 900; font-size: 46px; }
+      .qr-card span { font-size: 14px; }
+      .receive-copy p { margin-top: 12px; color: #c9d9d5; line-height: 1.7; overflow-wrap: anywhere; }
+      .split-fields { display: grid; grid-template-columns: .8fr 1fr; gap: 12px; }
+      .transfer-form { padding-top: 24px; display: none; }
+      body[data-tab="send"] .transfer-form { display: grid; }
+      body[data-tab="send"] .receive-layout { display: none; }
+      .dca-tool { margin-top: 18px; padding: 16px; border: 1px solid rgba(231,195,107,.16); border-radius: 8px; background: rgba(231,195,107,.06); }
+      .dca-title { display: flex; align-items: center; gap: 12px; }
+      .dca-title > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 8px; color: #05100e; background: #e7c36b; }
+      .dca-fields { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+      .dca-result { display: grid; gap: 6px; margin-top: 14px; padding: 14px; border-radius: 8px; background: rgba(5,16,14,.56); }
+      .dca-result span, .dca-result small { color: #a9bcb7; }
+      .dca-result b { color: #f1d47d; font-size: 22px; }
+      .agent-panel { display: flex; flex-direction: column; }
+      .agent-orb { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 16px; border: 1px solid rgba(231,195,107,.32); border-radius: 8px; color: #f1d47d; background: rgba(231,195,107,.1); font-size: 28px; }
+      .agent-panel p { margin-top: 12px; color: #a9bcb7; line-height: 1.7; }
+      .risk-meter { margin-top: 18px; padding: 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; background: rgba(255,255,255,.04); }
+      .risk-meter span, .notice span { color: #a9bcb7; }
+      .risk-meter b { float: right; color: #9af5da; }
+      .risk-meter div { clear: both; height: 8px; margin-top: 14px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.08); }
+      .risk-meter i { display: block; width: 68%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9af5da, #e7c36b); }
+      .notice { display: flex; align-items: flex-start; gap: 10px; margin-top: auto; padding-top: 18px; color: #9af5da; }
+      .agent-chat { display: grid; gap: 12px; margin-top: 18px; }
+      .chat-log { display: grid; gap: 8px; max-height: 220px; overflow: auto; padding-right: 4px; }
+      .chat-log p { padding: 10px; border-radius: 8px; line-height: 1.55; font-size: 13px; }
+      .chat-log .agent { color: #dcebe7; background: rgba(154,245,218,.08); }
+      .chat-log .user { color: #05100e; background: rgba(231,195,107,.78); }
+      .chat-input-row { display: grid; grid-template-columns: minmax(0,1fr) 38px; gap: 8px; }
+      .activity-section { margin-top: 18px; padding: 18px; }
+      .materials-section { margin-top: 18px; padding: 18px; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; background: rgba(7,18,16,.62); }
+      .material-list { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+      .material-list a { display: flex; align-items: center; min-height: 54px; padding: 12px; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; color: #9af5da; background: rgba(255,255,255,.04); font-weight: 800; text-decoration: none; }
+      .section-title { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+      .activity-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+      .activity-item { display: grid; grid-template-columns: 38px minmax(0,1fr) auto; gap: 12px; align-items: center; min-height: 78px; padding: 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; background: rgba(255,255,255,.04); }
+      .activity-item > span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 8px; }
+      .receive { color: #9af5da; background: rgba(154,245,218,.1); }
+      .send { color: #f1d47d; background: rgba(231,195,107,.1); }
+      .activity-item strong { display: block; color: #f9fffd; }
+      .activity-item small { display: block; margin-top: 4px; color: #8fa09c; }
+      .activity-item b, .activity-item a { color: #f9fffd; white-space: nowrap; }
+      .activity-item a { color: #9af5da; font-weight: 800; text-decoration: none; }
+      @media (max-width: 980px) { .hero-section, .workspace-grid { grid-template-columns: 1fr; } .hero-section { min-height: auto; } .hero-visual, .hero-visual img { min-height: 360px; } .activity-list { grid-template-columns: 1fr; } .material-list { grid-template-columns: repeat(2,minmax(0,1fr)); } .dca-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+      @media (max-width: 620px) { .app-shell { width: min(100% - 20px, 1180px); padding-top: 16px; } .hero-copy { padding: 18px 0; } h1 { font-size: 42px; } .receive-layout, .split-fields, .dca-fields { grid-template-columns: 1fr; } .qr-card { max-width: 220px; } .activity-item { grid-template-columns: 38px minmax(0,1fr); } .activity-item b, .activity-item a { grid-column: 2; } .material-list { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body data-tab="receive">
+    <main class="app-shell">
+      <section class="hero-section">
+        <div class="hero-copy">
+          <div class="brand-mark"><span>▣</span> Token UI Wallet</div>
+          <h1>Sepolia 草船测试钱包</h1>
+          <p>连接浏览器钱包后可在 Sepolia 测试网收款和转账。页面只做地址、金额、网络和余额校验，私钥与签名始终留在 MetaMask / 兼容钱包内。</p>
+          <div class="hero-actions">
+            <button class="primary-action" id="connectBtn">↔ 连接测试网钱包</button>
+            <button class="secondary-action" id="switchBtn">✓ 切换 Sepolia</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img src="./src/assets/straw-boat-agent.png" alt="草船收款与诸葛亮 AI 代理" />
+          <div class="floating-agent">◎ 诸葛亮 AI Agent 在线</div>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <aside class="wallet-panel">
+          <div class="panel-header"><div><span class="eyebrow">Testnet Wallet</span><h2>钱包状态</h2></div><span>⌘</span></div>
+          <div class="form-stack">
+            <label>本地测试档案<input id="profileName" value="Kongming Test Vault" /></label>
+            <button class="secondary-action full-width" id="createProfileBtn">+ 创建本地测试档案</button>
+          </div>
+          <div class="wallet-card">
+            <div class="card-topline"><span id="networkLabel">等待 Sepolia</span><span>✓</span></div>
+            <strong id="walletTitle">等待连接</strong>
+            <p id="walletAddress">未连接</p>
+            <div class="balance-row"><span>测试余额</span><b id="balanceText">--</b></div>
+          </div>
+          <div class="mnemonic-box">
+            <div class="mnemonic-head"><strong>助记词形式</strong><span>测试用途</span></div>
+            <p class="mnemonic-words hidden" id="mnemonicWords">创建本地测试档案后生成 12 词助记词形式</p>
+            <div class="button-row" style="gap:8px;margin-top:12px"><button class="secondary-action" id="revealMnemonicBtn">显示</button><button class="secondary-action" id="copyMnemonicBtn">⧉ 复制测试词</button></div>
+          </div>
+          <div class="network-card">
+            <span class="status-dot" id="statusDot"></span>
+            <div><strong>Sepolia Testnet</strong><small id="chainText">Chain ID: 未连接</small></div>
+            <button class="icon-action" id="refreshBtn" title="刷新余额">↻</button>
+          </div>
+        </aside>
+
+        <section class="action-panel">
+          <div class="tabbar"><button class="active" id="receiveTab">↓ 收款</button><button id="sendTab">↗ 转账</button></div>
+          <div class="receive-layout">
+            <div class="qr-card"><div>▦</div><span>SEPOLIA</span></div>
+            <div class="receive-copy">
+              <span class="eyebrow">Straw Boat Receive</span>
+              <h2>草船收款台</h2>
+              <p id="receiveAddress">连接钱包后生成测试网收款地址</p>
+              <div class="button-row"><button class="secondary-action" id="copyBtn">⧉ 复制地址</button><button class="primary-action" id="markReceiveBtn">✦ 标记收款</button></div>
+            </div>
+          </div>
+          <form class="transfer-form" id="transferForm">
+            <label>Sepolia 收款地址<input id="recipientInput" /></label>
+            <div class="split-fields"><label>测试 ETH 金额<input id="amountInput" value="0.001" /></label><label>备注<input id="memoInput" value="草船测试转账" /></label></div>
+            <button class="primary-action full-width" type="submit">↗ 发起 Sepolia 转账</button>
+          </form>
+          <div class="dca-tool">
+            <div class="dca-title"><span>₿</span><div><span class="eyebrow">BTC DCA</span><h2>BTC 定投工具</h2></div></div>
+            <div class="dca-fields">
+              <label>每期预算 USD<input id="dcaBudget" value="100" /></label>
+              <label>周期<select id="dcaFrequency" style="min-height:44px;border:1px solid rgba(255,255,255,.11);border-radius:8px;color:#f9fffd;background:rgba(255,255,255,.06);padding:0 12px;color-scheme:dark"><option value="daily">每日</option><option value="weekly" selected>每周</option><option value="monthly">每月</option></select></label>
+              <label>BTC 价格 USD<input id="btcPrice" value="65000" /></label>
+              <label>费用 %<input id="dcaFee" value="0.4" /></label>
+            </div>
+            <div class="dca-result"><span id="dcaLabel">每周预计买入</span><b id="dcaAmount">0.00153230 BTC</b><small id="dcaCost">年计划投入约 $5,200，仅作策略测算，不自动下单。</small></div>
+          </div>
+        </section>
+
+        <aside class="agent-panel">
+          <div class="agent-orb">◎</div>
+          <span class="eyebrow">Zhuge AI Agent</span>
+          <h2>孔明风控</h2>
+          <p id="aiMessage">先连测试网钱包，再让草船收款。页面不托管私钥，真实签名交给浏览器钱包完成。</p>
+          <div class="risk-meter"><span>安全评分</span><b id="riskText">68</b><div><i id="riskBar"></i></div></div>
+          <div class="notice"><span>✓</span><span id="noticeText">连接 MetaMask 后可在 Sepolia 测试网发起真实测试交易</span></div>
+          <form class="agent-chat" id="agentForm">
+            <div class="chat-log" id="chatLog"></div>
+            <label>对话输入<div class="chat-input-row"><input id="agentInput" placeholder="例如：帮我检查这笔转账安全吗" /><button class="icon-action" type="submit">↗</button></div></label>
+          </form>
+        </aside>
+      </section>
+
+      <section class="activity-section">
+        <div class="section-title"><div><span class="eyebrow">Activity</span><h2>测试网过程可见</h2></div></div>
+        <div class="activity-list" id="activityList"></div>
+      </section>
+      <section class="materials-section">
+        <div class="section-title"><div><span class="eyebrow">Official Materials</span><h2>已对齐官方材料</h2></div></div>
+        <div class="material-list">
+          <a href="https://github.com/consenlabs/token-core-monorepo" target="_blank">Token Core / tcx-wasm</a>
+          <a href="https://github.com/consenlabs/token-ui" target="_blank">Token UI</a>
+          <a href="https://github.com/consenlabs/token-core-monorepo" target="_blank">Security Skill 安全自检</a>
+          <a href="https://10th.token.im/#prizes" target="_blank">CLI Demo / 活动要求</a>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const SEPOLIA = {
+        chainId: "0xaa36a7",
+        chainName: "Sepolia Testnet",
+        nativeCurrency: { name: "Sepolia Ether", symbol: "ETH", decimals: 18 },
+        rpcUrls: ["https://rpc.sepolia.org"],
+        blockExplorerUrls: ["https://sepolia.etherscan.io"]
+      };
+      const state = {
+        account: "",
+        chainId: "",
+        balance: "0",
+        mockWallet: false,
+        profileAddress: "",
+        mnemonic: "",
+        showMnemonic: false,
+        messages: [
+          { role: "agent", text: "我是诸葛亮 AI Agent。可以问我如何创建钱包、草船收款、Sepolia 转账或做安全自检。" }
+        ],
+        activity: [
+          { type: "receive", title: "草船收款准备", amount: "Sepolia", time: "待连接", status: "测试网" },
+          { type: "send", title: "链上转账", amount: "0 ETH", time: "未发起", status: "钱包签名" },
+          { type: "receive", title: "诸葛亮 Agent", amount: "Risk 68", time: "在线", status: "风控提示" }
+        ]
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const isEvmAddress = (value) => /^0x[a-fA-F0-9]{40}$/.test(value || "");
+      const mask = (value) => value ? `${value.slice(0, 8)}...${value.slice(-6)}` : "未连接";
+      const setNotice = (text) => { $("noticeText").textContent = text; };
+      const words = "ability about absorb abstract access account across action adapt address agent anchor ancient arrow asset audit balance beacon benefit borrow bridge broadcast bundle castle chain charge cipher clarify client cloud confirm core create crypto defense derive device dragon elegant enable energy engine ethics evidence fabric filter forest future guard harbor hidden history intent island kernel ladder ledger local logic lotus matrix mirror mobile moon native network observe oracle payment phrase policy proof public quality radar receive record river safety screen secure shield signal signer stable straw supply token transfer trust verify vessel wallet wisdom yellow zero".split(" ");
+
+      function weiHexToEth(hexValue) {
+        const wei = BigInt(hexValue);
+        const whole = wei / 10n ** 18n;
+        const fraction = wei % 10n ** 18n;
+        const fractionText = fraction.toString().padStart(18, "0").slice(0, 6).replace(/0+$/, "");
+        return fractionText ? `${whole}.${fractionText}` : whole.toString();
+      }
+
+      function ethToWeiHex(value) {
+        const [wholePart, fractionPart = ""] = String(value).trim().split(".");
+        const whole = BigInt(wholePart || "0") * 10n ** 18n;
+        const fractionText = `${fractionPart}000000000000000000`.slice(0, 18);
+        const fraction = BigInt(fractionText || "0");
+        return `0x${(whole + fraction).toString(16)}`;
+      }
+
+      function randomAddress() {
+        const bytes = new Uint8Array(20);
+        crypto.getRandomValues(bytes);
+        return `0x${[...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+      }
+
+      function createMnemonic() {
+        const bytes = new Uint8Array(12);
+        crypto.getRandomValues(bytes);
+        return [...bytes].map((byte) => words[byte % words.length]).join(" ");
+      }
+
+      function containsSecret(text) {
+        const normalized = text.trim().toLowerCase();
+        const list = normalized.split(/\s+/).filter(Boolean);
+        return (list.length >= 12 && list.every((word) => /^[a-z]+$/.test(word))) || /\b0x[a-f0-9]{64}\b/.test(normalized);
+      }
+
+      function askAgent(prompt) {
+        if (containsSecret(prompt)) return "我检测到你可能输入了助记词或私钥。请立刻删除这段内容，不要把真实秘密交给任何 AI、网页或聊天窗口。";
+        const lower = prompt.toLowerCase();
+        if (prompt.includes("助记词") || lower.includes("mnemonic")) return "助记词只应在本地安全环境生成、离线备份、默认遮蔽展示。这个原型只生成测试助记词形式，真实钱包建议交给 Token Core / tcx-wasm 处理。";
+        if (prompt.includes("收款") || prompt.includes("草船") || lower.includes("receive")) return state.account ? `草船收款建议：复制 ${mask(state.account)} 作为 Sepolia 收款地址，到账后刷新余额。不要把助记词发给付款方。` : "草船未下水：请先连接 MetaMask，然后再复制 Sepolia 收款地址。";
+        if (prompt.includes("转账") || prompt.includes("发送") || lower.includes("send")) {
+          if (!state.account) return "发箭之前先点兵：请先连接测试网钱包。";
+          if (state.chainId !== SEPOLIA.chainId) return "当前网络不是 Sepolia，请先切换测试网，避免误发到主网或其他链。";
+          return `当前 Sepolia 余额约 ${state.balance || "0"} ETH。转账前请核对地址前后 6 位、金额和钱包弹窗中的链 ID。`;
+        }
+        if (prompt.includes("安全") || prompt.includes("检查") || lower.includes("risk")) return "安全自检：助记词不进 AI、不截图公开；签名前核对链 ID、收款地址和金额；测试网交易也要避免盲签。";
+        return "孔明建议：把你的意图拆成创建、收款、转账、安全检查四步。我可以帮你逐项判断，但不会接收或保存任何真实秘密。";
+      }
+
+      function renderActivity() {
+        $("activityList").innerHTML = state.activity.map((item) => `
+          <article class="activity-item">
+            <span class="${item.type}">${item.type === "receive" ? "↓" : "↗"}</span>
+            <div><strong>${item.title}</strong><small>${item.time} · ${item.status}</small></div>
+            ${item.url ? `<a href="${item.url}" target="_blank" rel="noreferrer">查看</a>` : `<b>${item.amount}</b>`}
+          </article>
+        `).join("");
+      }
+
+      function renderChat() {
+        $("chatLog").innerHTML = state.messages.slice(-5).map((message) => `<p class="${message.role}">${message.text}</p>`).join("");
+      }
+
+      function renderDca() {
+        const budget = Number($("dcaBudget").value);
+        const price = Number($("btcPrice").value);
+        const fee = Number($("dcaFee").value) / 100;
+        const frequency = $("dcaFrequency").value;
+        const periods = frequency === "daily" ? 365 : frequency === "monthly" ? 12 : 52;
+        const label = frequency === "daily" ? "每日" : frequency === "monthly" ? "每月" : "每周";
+        const netBudget = Number.isFinite(budget) ? budget * Math.max(0, 1 - fee) : 0;
+        const btc = Number.isFinite(price) && price > 0 ? netBudget / price : 0;
+        $("dcaLabel").textContent = `${label}预计买入`;
+        $("dcaAmount").textContent = `${btc.toFixed(8)} BTC`;
+        $("dcaCost").textContent = `年计划投入约 $${(Number.isFinite(budget) ? budget * periods : 0).toLocaleString()}，仅作策略测算，不自动下单。`;
+      }
+
+      function render() {
+        const isSepolia = state.chainId === SEPOLIA.chainId;
+        const receiveAddress = state.account || state.profileAddress || "连接钱包后生成测试网收款地址";
+        const risk = state.account && isSepolia ? 94 : state.account ? 76 : 68;
+        $("networkLabel").textContent = isSepolia ? "Sepolia 已就绪" : "等待 Sepolia";
+        $("walletTitle").textContent = state.account ? "MetaMask Account" : $("profileName").value || "等待连接";
+        $("walletAddress").textContent = mask(state.account || state.profileAddress);
+        $("balanceText").textContent = state.account ? `${state.balance} ETH` : "--";
+        $("chainText").textContent = `Chain ID: ${state.chainId || "未连接"}`;
+        $("statusDot").className = isSepolia ? "status-dot ready" : "status-dot";
+        $("receiveAddress").textContent = receiveAddress;
+        $("riskText").textContent = risk;
+        $("riskBar").style.width = `${risk}%`;
+        $("connectBtn").textContent = state.account ? "↔ 钱包已连接" : "↔ 连接测试网钱包";
+        $("mnemonicWords").textContent = state.mnemonic || "创建本地测试档案后生成 12 词助记词形式";
+        $("mnemonicWords").className = state.showMnemonic ? "mnemonic-words" : "mnemonic-words hidden";
+        $("aiMessage").textContent = !state.account
+          ? "先连测试网钱包，再让草船收款。页面不托管私钥，真实签名交给浏览器钱包完成。"
+          : !isSepolia
+            ? "当前不是 Sepolia。请先切换测试网，避免把演示交易发到错误网络。"
+            : document.body.dataset.tab === "send"
+              ? "我会先检查地址、金额和余额；点击转账后由 MetaMask 弹窗签名。"
+              : "草船已横在 Sepolia 江面：复制地址即可收测试 ETH，到账后刷新余额。";
+        renderActivity();
+        renderChat();
+        renderDca();
+      }
+
+      async function refresh() {
+        if (state.mockWallet) {
+          state.chainId = SEPOLIA.chainId;
+          state.balance = state.balance || "1.25";
+          render();
+          return;
+        }
+        if (!window.ethereum || !state.account) return;
+        state.chainId = await window.ethereum.request({ method: "eth_chainId" });
+        const balanceHex = await window.ethereum.request({ method: "eth_getBalance", params: [state.account, "latest"] });
+        state.balance = weiHexToEth(balanceHex);
+        render();
+      }
+
+      $("connectBtn").addEventListener("click", async () => {
+        try {
+          if (!window.ethereum) {
+            state.mockWallet = true;
+            state.account = state.account || randomAddress();
+            state.balance = "1.25";
+            $("recipientInput").value = state.account;
+            await refresh();
+            setNotice("未检测到浏览器钱包，已进入模拟 Sepolia 钱包模式");
+            return;
+          }
+          const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          state.account = accounts[0] || "";
+          $("recipientInput").value = state.account;
+          await refresh();
+          setNotice("测试网钱包已连接");
+        } catch (error) {
+          setNotice(error.message || "连接钱包失败");
+        }
+      });
+
+      $("switchBtn").addEventListener("click", async () => {
+        try {
+          if (state.mockWallet) {
+            state.chainId = SEPOLIA.chainId;
+            setNotice("模拟钱包已处于 Sepolia 测试网");
+            render();
+            return;
+          }
+          if (!window.ethereum) throw new Error("请先安装或打开 MetaMask / 兼容钱包");
+          try {
+            await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: SEPOLIA.chainId }] });
+          } catch (error) {
+            if (error.code !== 4902) throw error;
+            await window.ethereum.request({ method: "wallet_addEthereumChain", params: [SEPOLIA] });
+          }
+          await refresh();
+          setNotice("已切换到 Sepolia 测试网");
+        } catch (error) {
+          setNotice(error.message || "切换网络失败");
+        }
+      });
+
+      $("refreshBtn").addEventListener("click", async () => {
+        await refresh();
+        setNotice("余额已刷新");
+      });
+
+      $("createProfileBtn").addEventListener("click", (event) => {
+        event.preventDefault();
+        state.profileAddress = randomAddress();
+        state.mnemonic = createMnemonic();
+        state.showMnemonic = false;
+        setNotice(`${$("profileName").value || "测试档案"} 已创建，并生成测试助记词形式`);
+        render();
+      });
+
+      $("revealMnemonicBtn").addEventListener("click", () => {
+        if (!state.mnemonic) return setNotice("请先创建本地测试档案");
+        if (!confirm("仅显示测试助记词。真实助记词不要截图、不要复制到 AI、不要发给任何人。继续显示吗？")) return;
+        state.showMnemonic = true;
+        setNotice("测试助记词已显示，请勿把真实助记词输入任何网页或 AI");
+        render();
+      });
+
+      $("copyMnemonicBtn").addEventListener("click", async () => {
+        if (!state.mnemonic) return setNotice("请先创建本地测试档案");
+        await navigator.clipboard.writeText(state.mnemonic);
+        setNotice("测试助记词已复制。真实钱包请优先离线手写备份，不要复制到联网工具");
+      });
+
+      $("receiveTab").addEventListener("click", () => {
+        document.body.dataset.tab = "receive";
+        $("receiveTab").classList.add("active");
+        $("sendTab").classList.remove("active");
+        render();
+      });
+
+      $("sendTab").addEventListener("click", () => {
+        document.body.dataset.tab = "send";
+        $("sendTab").classList.add("active");
+        $("receiveTab").classList.remove("active");
+        render();
+      });
+
+      $("copyBtn").addEventListener("click", async () => {
+        const address = state.account || state.profileAddress;
+        if (!address) return setNotice("请先连接钱包或创建测试档案");
+        await navigator.clipboard.writeText(address);
+        setNotice("收款地址已复制");
+      });
+
+      $("markReceiveBtn").addEventListener("click", () => {
+        if (!state.account) return setNotice("请先连接钱包，收款地址才是真实 Sepolia 地址");
+        state.activity.unshift({ type: "receive", title: "草船收款地址", amount: mask(state.account), time: "刚刚", status: "等待入账" });
+        setNotice("收款地址已加入活动流，可去水龙头领取 Sepolia ETH 后刷新余额");
+        render();
+      });
+
+      $("transferForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const to = $("recipientInput").value.trim();
+        const amount = $("amountInput").value.trim();
+        if (!state.account) return setNotice("请先连接测试网钱包");
+        if (state.chainId !== SEPOLIA.chainId) return setNotice("请先切换到 Sepolia 测试网");
+        if (!isEvmAddress(to)) return setNotice("请输入有效的 EVM 收款地址");
+        if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) return setNotice("请输入有效转账金额");
+        if (Number(amount) > Number(state.balance)) return setNotice("Sepolia ETH 余额不足");
+        try {
+          if (state.mockWallet) {
+            const txHash = `0x${crypto.getRandomValues(new Uint8Array(32)).reduce((text, byte) => text + byte.toString(16).padStart(2, "0"), "")}`;
+            state.balance = Math.max(0, Number(state.balance) - Number(amount)).toFixed(6);
+            state.activity.unshift({
+              type: "send",
+              title: $("memoInput").value || "Sepolia 模拟转账",
+              amount: `-${amount} ETH`,
+              time: "刚刚",
+              status: "模拟广播",
+              url: `${SEPOLIA.blockExplorerUrls[0]}/tx/${txHash}`
+            });
+            setNotice(`模拟交易已生成：${mask(txHash)}`);
+            render();
+            return;
+          }
+          setNotice("请在钱包弹窗中确认 Sepolia 测试交易");
+          const txHash = await window.ethereum.request({
+            method: "eth_sendTransaction",
+            params: [{ from: state.account, to, value: ethToWeiHex(amount) }]
+          });
+          state.activity.unshift({
+            type: "send",
+            title: $("memoInput").value || "Sepolia 测试转账",
+            amount: `-${amount} ETH`,
+            time: "刚刚",
+            status: "已广播",
+            url: `${SEPOLIA.blockExplorerUrls[0]}/tx/${txHash}`
+          });
+          await refresh();
+          setNotice(`交易已广播：${mask(txHash)}`);
+        } catch (error) {
+          setNotice(error.message || "交易被取消或发送失败");
+        }
+      });
+
+      $("agentForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const prompt = $("agentInput").value.trim();
+        if (!prompt) return;
+        state.messages.push({ role: "user", text: containsSecret(prompt) ? "[已拦截敏感内容]" : prompt });
+        state.messages.push({ role: "agent", text: askAgent(prompt) });
+        $("agentInput").value = "";
+        setNotice(containsSecret(prompt) ? "已拦截疑似助记词或私钥输入" : "诸葛亮 Agent 已回复");
+        render();
+      });
+
+      ["dcaBudget", "dcaFrequency", "btcPrice", "dcaFee"].forEach((id) => {
+        $(id).addEventListener("input", renderDca);
+        $(id).addEventListener("change", renderDca);
+      });
+
+      if (window.ethereum) {
+        window.ethereum.on?.("accountsChanged", (accounts) => {
+          state.account = accounts[0] || "";
+          $("recipientInput").value = state.account;
+          refresh();
+        });
+        window.ethereum.on?.("chainChanged", (chainId) => {
+          state.chainId = chainId;
+          refresh();
+        });
+      }
+
+      render();
+    </script>
+  </body>
+</html>
